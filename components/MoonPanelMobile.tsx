@@ -144,14 +144,14 @@ const MoonBig: React.FC<{ phase: number }> = ({ phase }) => {
 };
 
 const MLP_CSS = `
-.mlp{--fg:#EDE9E3;--hi:#FAF6EE;--mut:#B9B4BE;--dim:#8a8590;--line:#221d27;--line2:#2a2430;--line3:#3a3340;--card:#0a070c;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:var(--m-tabs,68px);z-index:60;display:flex;flex-direction:column;border-radius:24px 24px 0 0;border:1px solid var(--line2);border-bottom:0;background:var(--card);color:var(--fg);font-family:'DM Sans',system-ui,sans-serif;box-shadow:0 -20px 50px -20px rgba(0,0,0,.8)}
+.mlp{--fg:#EDE9E3;--hi:#FAF6EE;--mut:#B9B4BE;--dim:#8a8590;--line:#221d27;--line2:#2a2430;--line3:#3a3340;--card:#0a070c;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);z-index:9992;display:flex;flex-direction:column;border-radius:24px 24px 0 0;border:1px solid var(--line2);border-bottom:0;background:var(--card);color:var(--fg);font-family:'DM Sans',system-ui,sans-serif;box-shadow:0 -20px 50px -20px rgba(0,0,0,.8)}
 .mlp.is-light{--fg:#231714;--hi:#140c0a;--mut:#4b4038;--dim:#6b6253;--line:rgba(35,23,20,.12);--line2:rgba(35,23,20,.18);--line3:rgba(35,23,20,.28);--card:#fbf9f4}
 .mlp-grab{width:38px;height:4px;border-radius:2px;background:var(--line3);margin:8px auto 0;flex:none}
-.mlp-top{flex:none;display:flex;flex-direction:column;gap:12px;padding:8px 12px 0}
+.mlp-top{flex:none;display:flex;flex-direction:column;gap:8px;padding:4px 12px 0}
 .mlp-main{display:flex;align-items:center;gap:12px}
-.mlp-main svg{width:56px;height:56px}
+.mlp-main svg{width:46px;height:46px}
 .mlp-main-t{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
-.mlp-main-t>b{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:25px;line-height:1;color:var(--hi)}
+.mlp-main-t>b{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:22px;line-height:1;color:var(--hi)}
 .mlp-x{align-self:flex-start;flex:none}
 .mlp-chips{display:flex;gap:6px;flex-wrap:wrap}
 .mlp-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--line3);font-size:12px;color:var(--fg);white-space:nowrap}
@@ -177,7 +177,16 @@ const MLP_CSS = `
 .mlp .more-list{width:200px!important}
 .mlp .more-list{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:170px;padding:5px;border-radius:14px;border:1px solid var(--line2);background:var(--card);box-shadow:0 18px 40px -12px rgba(0,0,0,.9);display:flex;flex-direction:column}
 .mlp .more-list button{height:38px;text-align:left;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--fg);font:500 13px 'DM Sans',sans-serif;cursor:pointer}
-.mlp-cal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scroll-padding-top:4px;padding:4px 8px 16px;-webkit-overflow-scrolling:touch}
+.mlp-cal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scroll-padding-top:2px;padding:2px 6px 8px;-webkit-overflow-scrolling:touch}
+/* aba Lua = tela de print: sem barra de baixo, ciclo inteiro visível */
+body.is-mobile[data-mtab="lua"] .m-tabs{display:none!important}
+.mlp .mlp-main-t{gap:5px}
+.mlp .mlp-bar{padding-bottom:8px}
+.mlp .mini,.mlp-bar .yr{height:34px!important}
+.mlp .lcy-h{padding:8px 10px!important}
+.mlp .lcy-pl{padding:5px 2px 3px!important}
+.mlp .lcy-rows{padding:0 3px 4px!important}
+.mlp .lcy-d{height:76px!important}
 /* cada lunação encaixa inteira */
 .mlp-cal .lcy-cycle{scroll-snap-align:start;scroll-snap-stop:always}
 body.is-mobile[data-morient="landscape"] .mlp{left:var(--m-col,0);top:0;bottom:0;border-radius:0}
