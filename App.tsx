@@ -118,7 +118,7 @@ const getMobileKind = (): null | 'portrait' | 'landscape' => {
 };
 const M_TABS_H = 90;      // barra de abas flutuante (em pé)
 const M_RAIL_W = 72;      // barra de abas (deitado)
-const M_HEAD_H = 170;     // topo: logo + data/hora + local + Lua
+const M_HEAD_H = 138;     // topo: logo + bloco data/hora/local + Lua
 const M_HEAD_ROW = 52;
 
 const TOUR_MAIN_PLANETS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
@@ -396,6 +396,8 @@ export const App: React.FC = () => {
     const isMobile = mobileKind !== null;
     const [mTab, setMTab] = useState<'ceu' | 'astros' | 'aspectos' | 'casas' | 'mais' | 'lua'>('ceu');
     const [mMenu, setMMenu] = useState(false); // menu ☰ do topo (celular)
+    const [mMoonMin, setMMoonMin] = useState<boolean>(() => { try { return localStorage.getItem('cs_m_moon_min') === '1'; } catch { return false; } });
+    useEffect(() => { try { localStorage.setItem('cs_m_moon_min', mMoonMin ? '1' : '0'); } catch { /* sem armazenamento */ } }, [mMoonMin]);
     const [mSub, setMSub] = useState<'lista' | 'resumo'>('lista');
     const [mControlsH, setMControlsH] = useState(200);
     const [mNatalReq, setMNatalReq] = useState(0);
@@ -3579,6 +3581,9 @@ const handlePlanetClick = useCallback((id: string) => {
                                 const ELC = ['#F54E42', '#4ADE80', '#D6F3FF', '#34D9EF'];
                                 const RO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
                                 const house = celestialData?.housePlacements?.moon;
+                                const ph = getMoonPhaseInfo(celestialData?.moonPhase || 0)?.name || '';
+                                const phShort = /Nova/.test(ph) ? 'Nova' : /Cheia/.test(ph) ? 'Cheia' : /Crescente/.test(ph) ? 'Cres.' : /Minguante/.test(ph) ? 'Ming.' : ph;
+                                const city = (location?.displayName || 'Escolher local');
                                 return (
                                     <div className="m-ts">
                                         <div className="m-ts-l1">
@@ -3586,22 +3591,29 @@ const handlePlanetClick = useCallback((id: string) => {
                                                 onClick={() => setIsRealTime(v => !v)} aria-label={isRealTime ? 'Ao vivo (toque para pausar)' : 'Voltar para agora'}>
                                                 <span className="ic">{isRealTime ? <i className="dot" /> : <i className="ti ti-arrow-back-up" aria-hidden="true" />}</span>Agora
                                             </button>
-                                            <span className="m-ts-date">
-                                                <button type="button" className="n" onClick={openPicker} aria-label="Mudar o dia">{p2(currentTime.getDate())}</button>
-                                                <button type="button" className="m" onClick={openPicker} aria-label="Mudar o mês">{['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][currentTime.getMonth()]}</button>
-                                                <button type="button" className="n y" onClick={openPicker} aria-label="Mudar o ano">{currentTime.getFullYear()}</button>
-                                            </span>
-                                            <button type="button" className="n m-ts-h" onClick={openPicker} aria-label="Mudar a hora">{p2(currentTime.getHours())}:{p2(currentTime.getMinutes())}</button>
-                                        </div>
-                                        <button type="button" className="m-ts-row" onClick={openPicker} aria-label="Mudar o local">
-                                            <i className="ti ti-map-pin" aria-hidden="true" /><span className="tx">{location?.displayName || 'Escolher local'}</span><i className="ti ti-chevron-right cv" aria-hidden="true" />
-                                        </button>
-                                        {celestialData && (
-                                            <button type="button" className="m-ts-row" data-tour="lunar" onClick={() => setMTab('lua')} aria-label="Abrir a Lua">
-                                                <MoonPhaseDisk phase={celestialData.moonPhase ?? 0} size={16} />
-                                                <span className="tx">{getMoonPhaseInfo(celestialData.moonPhase || 0)?.name || 'Lua'} em <b style={{ color: theme === 'light' ? undefined : ELC[si % 4] }}>{GL[si]}{'︎'} {SG[si]} {p2(Math.floor(lon - si * 30))}°</b>{house ? ` · casa ${RO[house] || house}` : ''} · {Math.round((celestialData.moonIllumination ?? 0) * 100)}%</span>
-                                                <i className="ti ti-chevron-right cv" aria-hidden="true" />
+                                            {/* bloco único: data, hora e local abrem o mesmo seletor */}
+                                            <button type="button" className="m-ts-block" onClick={openPicker} aria-label="Mudar data, hora e local">
+                                                <span className="c">
+                                                    <span className="d"><span className="n">{p2(currentTime.getDate())}</span><span className="m">{['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'][currentTime.getMonth()]}</span><span className="n">{currentTime.getFullYear()}</span></span>
+                                                    <span className="loc">{city}</span>
+                                                </span>
+                                                <span className="n h">{p2(currentTime.getHours())}:{p2(currentTime.getMinutes())}</span>
                                             </button>
+                                        </div>
+                                        {celestialData && (
+                                            <div className={`m-moon ${mMoonMin ? 'is-min' : ''}`}>
+                                                <button type="button" className="m-moon-main" data-tour="lunar" onClick={() => setMTab('lua')} aria-label="Abrir o calendário lunar">
+                                                    <MoonPhaseDisk phase={celestialData.moonPhase ?? 0} size={16} />
+                                                    {mMoonMin ? (
+                                                        <span className="tx"><b style={{ color: theme === 'light' ? undefined : ELC[si % 4] }}>{GL[si]}{'\uFE0E'}</b> <span className="w">{RO[house || 0] || ''}</span></span>
+                                                    ) : (
+                                                        <span className="tx"><span className="w">{phShort}</span> em <b style={{ color: theme === 'light' ? undefined : ELC[si % 4] }}>{GL[si]}{'\uFE0E'} {SG[si]} {p2(Math.floor(lon - si * 30))}°</b>{house ? <> · <span className="w">Casa {RO[house] || house}</span></> : null} · {Math.round((celestialData.moonIllumination ?? 0) * 100)}%</span>
+                                                    )}
+                                                </button>
+                                                <button type="button" className="m-moon-tg" onClick={() => setMMoonMin(v => !v)} aria-label={mMoonMin ? 'Expandir a Lua' : 'Recolher a Lua'} aria-expanded={!mMoonMin}>
+                                                    <i className={`ti ${mMoonMin ? 'ti-chevron-right' : 'ti-chevron-left'}`} aria-hidden="true" />
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                 );
