@@ -82,6 +82,20 @@ export const ARCANE_SKIN = `
 .arc-skin .arc-desc{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .arc-skin .arc-cardfill img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:none!important;transition:none!important;backface-visibility:hidden}
 
+/* Mesa no celular: navegação enxuta + linha fina da jornada (até 2,5px, pontas infinitas) */
+.arc-skin .arc-mesa-nav{flex:none;margin:-4px -4px 6px}
+.arc-skin .arc-mesa-nav .adn{background:none;border:0;padding:0 2px}
+.arc-skin .arc-mesa-nav .adn-s{border:0;color:var(--a-mut)}
+.arc-skin .arc-mesa-nav .adn-mid{border:0;background:none}
+.arc-skin .arc-mesa-nav .adn-cal{border-right:0}
+.arc-skin .arc-mesa-nav .adn-date .v{font:600 20px/1 'Cormorant Infant','Cormorant Garamond',Georgia,serif}
+.arc-skin .arc-tline{position:relative;height:16px;margin:2px 14px 0}
+.arc-skin .arc-tline .tr,.arc-skin .arc-tline .fi{position:absolute;left:0;top:7px;height:2.5px;border-radius:2px}
+.arc-skin .arc-tline .tr{right:0;background:linear-gradient(90deg,transparent,var(--a-line2) 12%,var(--a-line2) 88%,transparent)}
+.arc-skin .arc-tline .fi{background:linear-gradient(90deg,transparent,#B0215A 6%,#EF4444,#FB923C,#FACC15,#4ADE80,#22D3EE,#8B5CF6)}
+.arc-skin .arc-tline .st{position:absolute;top:8px;width:15px;height:15px;transform:translate(-50%,-50%);color:#FAF6EE;filter:drop-shadow(0 0 4px rgba(250,246,238,.7))}
+@media (max-width:639px){.arc-skin .arc-title{font-size:20px!important}.arc-skin .arc-sub{display:none!important}}
+
 /* Início no computador: tudo legível numa chamada de vídeo */
 .arc-skin .arc-person-thumb{width:40px;height:62px;border-radius:7px;overflow:hidden;border:1px solid var(--a-line2);background:#000}
 .arc-skin .arc-person-thumb img{width:100%;height:100%;object-fit:cover;display:block}

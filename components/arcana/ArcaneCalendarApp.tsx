@@ -476,7 +476,7 @@ const ArcaneCalendarApp: React.FC<ArcaneCalendarAppProps> = ({ initialDate, onCl
           )}
 
           {/* ROW 2: consulente (legível em chamada de vídeo) */}
-          <section className={`arc-person shrink-0 bg-zinc-950 border border-zinc-800 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 ${activeTab === 'calculadora' ? 'hidden sm:block' : ''}`}>
+          <section className={`arc-person shrink-0 bg-zinc-950 border border-zinc-800 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 ${activeTab === 'calculadora' || activeTab === 'mesa' ? 'hidden sm:block' : ''}`}>
             <div className="flex flex-wrap items-center gap-3 min-w-0">
               <div className="arc-person-thumb shrink-0">
                 <img src={personalArcanoObj.image} alt="" referrerPolicy="no-referrer" crossOrigin="anonymous"
@@ -507,7 +507,7 @@ const ArcaneCalendarApp: React.FC<ArcaneCalendarAppProps> = ({ initialDate, onCl
           </section>
 
           {/* ROW 3: jornada + data de leitura */}
-          <section className={`arc-journey shrink-0 bg-zinc-950 border border-zinc-800 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 ${activeTab === 'calculadora' ? 'hidden sm:block' : ''}`}>
+          <section className={`arc-journey shrink-0 bg-zinc-950 border border-zinc-800 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 ${activeTab === 'calculadora' || activeTab === 'mesa' ? 'hidden sm:block' : ''}`}>
             <div className="arc-jtop">
               <div className="arc-jnums">
                 <div className="arc-jbig"><b>{daysRemainingInJourney}</b><span>dias para<br />concluir a jornada</span></div>
@@ -615,6 +615,18 @@ const ArcaneCalendarApp: React.FC<ArcaneCalendarAppProps> = ({ initialDate, onCl
             )}
 
             {activeTab === 'mesa' && (
+              <div className="sm:hidden arc-mesa-nav">
+                <ArcaneDateNav value={readDate} onChange={setReadDate} className="adn-slim" />
+                {(() => { const isToday = readDate === new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+                  return (
+                    <div className="arc-tline" role="progressbar" aria-valuenow={Math.round(journeyProgress)} aria-valuemin={0} aria-valuemax={100} aria-label="Jornada">
+                      <i className="tr" /><i className="fi" style={{ width: `${journeyProgress}%` }} />
+                      {isToday && <svg className="st" style={{ left: `${journeyProgress}%` }} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z" /></svg>}
+                    </div>
+                  ); })()}
+              </div>
+            )}
+            {activeTab === 'mesa' && (
               <ArcaneTable
                 persons={persons}
                 selectedIds={comparisonIds}
@@ -656,7 +668,7 @@ const ArcaneCalendarApp: React.FC<ArcaneCalendarAppProps> = ({ initialDate, onCl
       </main>}
 
       {/* 3. SLIM FOOTER */}
-      <footer className="shrink-0 bg-black border-t border-zinc-800 px-3 sm:px-4 py-1.5 text-[8px] sm:text-[9px] font-sans text-zinc-500 uppercase tracking-widest flex flex-col sm:flex-row justify-between items-center gap-1">
+      <footer className={`${activeTab === 'mesa' ? 'max-sm:!hidden ' : ''}shrink-0 bg-black border-t border-zinc-800 px-3 sm:px-4 py-1.5 text-[8px] sm:text-[9px] font-sans text-zinc-500 uppercase tracking-widest flex flex-col sm:flex-row justify-between items-center gap-1`}>
         <span>Calendário Arcano • Sincronia Base 22 • Indexação 0–21</span>
         <div className="flex items-center gap-3">
           <button

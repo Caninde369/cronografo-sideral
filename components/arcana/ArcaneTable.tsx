@@ -35,6 +35,10 @@ const Thumb: React.FC<{ a: Arcanum; w: number }> = ({ a, w }) => (
 
 export const ArcaneTable: React.FC<Props> = ({ persons, selectedIds, onToggle, onClear, readDateLabel, getArcano, detail, personal, toRoman, onOpenCard }) => {
   const [adding, setAdding] = useState(false);
+  // Jornada quase não entra nas leituras: coluna opcional, escondida por padrão
+  const [showJ, setShowJ] = useState<boolean>(() => { try { return localStorage.getItem('arc_mesa_jornada') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('arc_mesa_jornada', showJ ? '1' : '0'); } catch { /* sem armazenamento */ } }, [showJ]);
+  const cols = showJ ? COLS : COLS.filter(c => c.key !== 'jornada');
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState<'az' | 'recent'>('az');
   const [show, setShow] = useState<'all' | 'in' | 'out'>('all');
@@ -67,17 +71,12 @@ export const ArcaneTable: React.FC<Props> = ({ persons, selectedIds, onToggle, o
       <div className="mt-bar">
         <div className="mt-title">
           <h3>Mesa</h3>
-          <span>{readDateLabel} · {rows.length} {rows.length === 1 ? 'pessoa' : 'pessoas'}</span>
+          <span><em className="mt-date">{readDateLabel} · </em>{rows.length} {rows.length === 1 ? 'pessoa' : 'pessoas'}</span>
+          <button type="button" className={`mt-jt ${showJ ? 'on' : ''}`} role="switch" aria-checked={showJ} onClick={() => setShowJ(v => !v)}><span className="sw" aria-hidden="true" />Jornada</button>
         </div>
         <div className="mt-chips">
-          {rows.map(({ p }) => (
-            <span key={p.id} className="mt-chip">
-              {p.name.split(' ')[0]}
-              <button type="button" onClick={() => onToggle(p.id)} aria-label={`Tirar ${p.name} da mesa`} title="Tirar da mesa">×</button>
-            </span>
-          ))}
           <div className="mt-add" ref={popRef}>
-            <button type="button" className="mt-addbtn" onClick={() => setAdding(v => !v)} aria-expanded={adding}>+ Adicionar pessoa</button>
+            <button type="button" className="mt-addbtn" onClick={() => setAdding(v => !v)} aria-expanded={adding}><i aria-hidden="true">+</i>Adicionar pessoa</button>
             {adding && (
               <div className="mt-pop" role="dialog" aria-label="Escolher pessoas da mesa">
                 <label className="mt-lbl" htmlFor="mt-q">Buscar pessoa</label>
@@ -111,6 +110,12 @@ export const ArcaneTable: React.FC<Props> = ({ persons, selectedIds, onToggle, o
               </div>
             )}
           </div>
+          {rows.map(({ p }) => (
+            <span key={p.id} className="mt-chip">
+              {p.name.split(' ')[0]}
+              <button type="button" onClick={() => onToggle(p.id)} aria-label={`Tirar ${p.name} da mesa`} title="Tirar da mesa">×</button>
+            </span>
+          ))}
         </div>
       </div>
 
@@ -120,20 +125,20 @@ export const ArcaneTable: React.FC<Props> = ({ persons, selectedIds, onToggle, o
         </div>
       ) : (
         <div className="mt-scroll">
-          <div className="mt-grid" role="table" aria-label="Arcanos de cada pessoa">
+          <div className="mt-grid" role="table" aria-label="Arcanos de cada pessoa" style={{ ['--mt-n' as any]: cols.length }}>
             <div className="mt-head" role="row">
               <span role="columnheader">Pessoa</span>
-              {COLS.map(c => <span key={c.key} role="columnheader">{c.label}</span>)}
+              {cols.map(c => <span key={c.key} role="columnheader">{c.label}</span>)}
             </div>
             {rows.map(({ p, d, pa }) => {
               const pArc = getArcano(pa);
               return (
-                <div key={p.id} className="mt-row" role="row">
+                <div key={p.id} className={`mt-row ${showJ ? 'j' : ''}`} role="row">
                   <button type="button" className="mt-person" role="cell" onClick={() => onOpenCard(pArc, `${p.name} · Arcano pessoal`, pa)} title={`${p.name} · arcano pessoal ${pArc.name}`}>
                     <Thumb a={pArc} w={34} />
-                    <span className="mt-pname"><b>{p.name}</b><small>Pessoal <i>{toRoman(pa)}</i> · {pArc.name}</small></span>
+                    <span className="mt-pname"><b><span className="full">{p.name}</span><span className="first">{p.name.split(' ')[0]}</span></b><small>Pessoal <i>{toRoman(pa)}</i> · {pArc.name}</small></span>
                   </button>
-                  {COLS.map(c => {
+                  {cols.map(c => {
                     const v = d[c.key];
                     const a = getArcano(v);
                     return (
@@ -141,6 +146,7 @@ export const ArcaneTable: React.FC<Props> = ({ persons, selectedIds, onToggle, o
                         onClick={() => onOpenCard(a, `${p.name} · ${c.label}`, v)} title={`${c.label}: ${a.name}`}>
                         <Thumb a={a} w={40} />
                         <span className="mt-cv"><i>{toRoman(v % 22)}</i><small>{a.name}</small></span>
+                        <span className="mt-lb"><b>{v % 22}</b>{a.name}</span>
                       </button>
                     );
                   })}
@@ -193,7 +199,7 @@ const CSS = `
 .mt-zero .dim{font-size:12px;color:var(--a-dim,#8a8590)}
 .mt-scroll{flex:1;min-height:0;overflow:auto;border:1px solid var(--a-line,#221d27);border-radius:16px}
 .mt-grid{min-width:640px}
-.mt-head,.mt-row{display:grid;grid-template-columns:minmax(170px,1.3fr) repeat(4,minmax(0,1fr)) 30px;align-items:center}
+.mt-head,.mt-row{display:grid;grid-template-columns:minmax(170px,1.3fr) repeat(var(--mt-n,4),minmax(0,1fr)) 30px;align-items:center}
 .mt-head{position:sticky;top:0;z-index:2;background:#0a070c;border-bottom:1px solid var(--a-line,#221d27)}
 .mt-head span{padding:9px 10px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--a-dim,#8a8590);font-weight:600}
 .mt-row{border-bottom:1px solid var(--a-line,#221d27)}
@@ -215,4 +221,46 @@ const CSS = `
 .mt-x:hover{color:#fca5a5;background:rgba(239,68,68,.1)}
 .mt button:focus-visible{outline:2px solid var(--a-fg,#EDE9E3);outline-offset:-2px}
 @media (hover:none){.mt-x{opacity:1}}
+.mt-title em{font-style:normal}
+.mt-jt{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 4px;border:0;background:none;color:var(--a-mut,#B9B4BE);font:500 11.5px 'DM Sans',sans-serif;cursor:pointer}
+.mt-jt .sw{width:30px;height:17px;border-radius:999px;background:var(--a-line2,#2a2430);position:relative}
+.mt-jt .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--a-dim,#8a8590);transition:left .2s}
+.mt-jt.on .sw{background:var(--a-fg,#EDE9E3)}.mt-jt.on .sw::after{left:15px;background:#040004}
+.mt-addbtn{display:inline-flex;align-items:center;gap:7px}
+.mt-addbtn i{font-style:normal}
+.mt-pname .first,.mt-lb{display:none}
+/* celular: tudo numa tela, pronto para print */
+@media (max-width:639px){
+  .mt-bar{flex-direction:column;align-items:stretch;gap:8px;padding:0 0 8px;border:0;border-bottom:1px solid var(--a-line,#221d27);border-radius:0;background:none;margin-bottom:4px}
+  .mt-title{flex:none;width:100%;justify-content:space-between;align-items:center;padding:0 4px}
+  .mt-title h3{font-size:18px;font-weight:600}
+  .mt-title .mt-date{display:none}
+  .mt-title>span{margin-right:auto;margin-left:8px;font-size:10.5px}
+  .mt-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:0 4px 2px}
+  .mt-chips::-webkit-scrollbar{display:none}
+  .mt-chip{flex:none;height:32px;background:#13111B;color:var(--a-hi,#FAF6EE);font-weight:500;font-size:12.5px}
+  .mt-chip button{color:var(--a-dim,#8a8590);background:none}
+  .mt-add{order:-1;flex:none;position:static}
+  .mt-addbtn{height:32px;padding:0 12px 0 4px;border:0;background:var(--a-fg,#EDE9E3);color:#040004;font-weight:600}
+  .mt-addbtn i{width:24px;height:24px;border-radius:50%;background:#040004;color:var(--a-fg,#EDE9E3);display:grid;place-items:center;font-size:16px;line-height:1}
+  .mt-pop{left:8px;right:8px;width:auto;top:auto;position:fixed;margin-top:6px}
+  .mt-scroll{border:0;border-radius:0;overflow-x:hidden}
+  .mt-grid{min-width:0}
+  .mt-head,.mt-row{grid-template-columns:50px repeat(var(--mt-n,3),minmax(0,1fr));column-gap:2px}
+  .mt-head{position:static;background:none;border-bottom:0}
+  .mt-head span{padding:4px 0;font-size:9px;text-align:center}
+  .mt-head span:first-child{text-align:left}
+  .mt-row{border-bottom:0;border-top:1px solid var(--a-line,#221d27)}
+  .mt-person{padding:0 0 0 4px;gap:0}
+  .mt-person .mt-thumb,.mt-pname small,.mt-pname .full{display:none}
+  .mt-pname .first{display:inline}
+  .mt-pname b{font-size:12px;font-weight:500;color:var(--a-hi,#FAF6EE)}
+  .mt-cell{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;overflow:hidden}
+  .mt-cell .mt-thumb{width:48px!important;max-width:100%}
+  .mt-row.j .mt-cell .mt-thumb{width:44px!important}
+  .mt-cv{display:none}
+  .mt-lb{display:block;max-width:100%;font:500 9.5px/1.15 'DM Sans',sans-serif;color:var(--a-mut,#B9B4BE);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .mt-lb b{font:500 9.5px 'DM Mono',ui-monospace,monospace;color:var(--a-hi,#FAF6EE);margin-right:3px}
+  .mt-x{display:none}
+}
 `;
